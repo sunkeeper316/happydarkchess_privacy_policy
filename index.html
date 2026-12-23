@@ -5,19 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>超级暗棋 Privacy Policy</title>
   <script>
-    const language = navigator.language || 'en';
-    const page = language.includes('TW') || language.includes('HK') || language.includes('Hant')
-      ? 'privacy_policy_zh_tw.html'
-      : language.includes('CN') || language.includes('SG') || language.includes('Hans')
-        ? 'privacy_policy_zh_cn.html'
-        : 'privacy_policy_en.html';
-    window.location.replace(page);
+    const langMap = {
+      'zh-TW': 'privacy_policy_zh_tw.html',
+      'zh-CN': 'privacy_policy_zh_cn.html',
+      'en': 'privacy_policy_en.html',
+      'ja': 'privacy_policy_ja.html',
+      'ko': 'privacy_policy_ko.html',
+      'th': 'privacy_policy_th.html',
+      'vi': 'privacy_policy_vi.html',
+      'fr': 'privacy_policy_fr.html',
+      'de': 'privacy_policy_de.html',
+      'it': 'privacy_policy_it.html',
+      'id': 'privacy_policy_id.html'
+    };
+
+    // 把瀏覽器語言代碼對應到支援的語系，不支援則回傳 null
+    function resolveLang(tag) {
+      const t = (tag || '').toLowerCase();
+      const base = t.split(/[-_]/)[0];
+      if (base === 'zh') {
+        // 繁體：Hant、台灣、香港、澳門；其餘中文一律視為簡體
+        return !/hans/.test(t) && /hant|tw|hk|mo/.test(t) ? 'zh-TW' : 'zh-CN';
+      }
+      if (base === 'in') return 'id'; // 印尼語舊代碼
+      return langMap[base] ? base : null;
+    }
+
+    // 優先使用網址參數 ?lang=<語系代碼>（例如 ?lang=ja、?lang=zh-TW、?lang=zh_Hant），
+    // 沒帶或不支援時才依瀏覽器語言判斷
+    const langParam = new URLSearchParams(window.location.search).get('lang');
+
+    const browserLangs = (navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage];
+
+    const candidates = langParam ? [langParam, ...browserLangs] : browserLangs;
+
+    let userLang = 'en';
+    for (const tag of candidates) {
+      const resolved = resolveLang(tag);
+      if (resolved) {
+        userLang = resolved;
+        break;
+      }
+    }
+
+    // 用 replace 讓「上一頁」不會再回到跳轉頁
+    window.location.replace(langMap[userLang]);
   </script>
   <noscript><meta http-equiv="refresh" content="0;url=privacy_policy_en.html"></noscript>
 </head>
 <body>
   <h1>超级暗棋 Privacy Policy</h1>
   <p>This privacy policy applies to “超级暗棋,” developed and published by SunkeeperStudio.</p>
-  <p><a href="privacy_policy_en.html">English</a> · <a href="privacy_policy_zh_tw.html">繁體中文</a> · <a href="privacy_policy_zh_cn.html">简体中文</a></p>
+  <p><a href="privacy_policy_zh_tw.html">繁體中文</a> · <a href="privacy_policy_zh_cn.html">简体中文</a> · <a href="privacy_policy_en.html">English</a> · <a href="privacy_policy_ja.html">日本語</a> · <a href="privacy_policy_ko.html">한국어</a> · <a href="privacy_policy_th.html">ไทย</a> · <a href="privacy_policy_vi.html">Tiếng Việt</a> · <a href="privacy_policy_fr.html">Français</a> · <a href="privacy_policy_de.html">Deutsch</a> · <a href="privacy_policy_it.html">Italiano</a> · <a href="privacy_policy_id.html">Bahasa Indonesia</a></p>
 </body>
 </html>
